@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+
+/* 1. Define the custom animation variable */
+@theme {
+  --animate-slide: slide 1.5s ease-in-out infinite;
+}
+
+/* 2. Define the keyframes for the sliding bar */
+@keyframes slide {
+  0%, 100% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(300%);
+  }
+}
+
+/* Leave the rest of your globals.css exactly as it is below this */
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Optional: This ensures the scrollbars match your dark dashboard theme */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #111827; 
+}
+::-webkit-scrollbar-thumb {
+  background: #374151; 
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #4b5563; 
+}
+
+
+/* --- COMPREHENSIVE LIGHT MODE OVERRIDES --- */
+html.light-mode {
+  color-scheme: light;
+}
+
+html.light-mode body {
+  background-color: #F8F9FA !important;
+  color: #1A1D20 !important;
+}
+
+/* 1. Fix Main Backgrounds */
+html.light-mode .bg-\[\#0B0B12\],
+html.light-mode .bg-\[\#0F0F18\],
+html.light-mode .bg-\[\#14141E\] {
+  background-color: #FFFFFF !important;
+}
+
+/* 2. Fix AI Message Text (Targets the specific /90 opacity) */
+html.light-mode .text-\[\#F5F3EE\]\/90,
+html.light-mode .text-\[\#F5F3EE\] {
+  color: #1A1D20 !important;
+}
+
+/* 3. Fix User Chat Bubble Text */
+html.light-mode .text-white\/90,
+html.light-mode .text-white\/80,
+html.light-mode .text-white\/70 {
+  color: #1A1D20 !important;
+}
+
+/* 4. Fix User Chat Bubble Background */
+html.light-mode .bg-\[\#1A1A24\] {
+  background-color: #F3F4F6 !important;
+  color: #111827 !important;
+}
+
+/* 5. Fix the dark gradient smear at the bottom of the screen */
+html.light-mode .from-\[\#0B0B12\] {
+  background-image: linear-gradient(to top, #F8F9FA 20%, rgba(248, 249, 250, 0.8) 60%, transparent) !important;
+}
+
+/* 6. Fix the Input Box Background */
+html.light-mode .bg-\[\#14141E\]\/90 {
+  background-color: #FFFFFF !important;
+  border-color: #E5E7EB !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* 7. Fix Input Box Focus State */
+html.light-mode .focus-within\:bg-\[\#1A1A24\]\/90:focus-within {
+  background-color: #FFFFFF !important;
+  border-color: #C9A570 !important;
+}
+
+/* 8. Fix Input Text Placeholder */
+html.light-mode .placeholder-white\/25::placeholder {
+  color: #9CA3AF !important;
+}
+
+/* 9. Fix General Borders */
+html.light-mode .border-white\/5,
+html.light-mode .border-white\/10,
+html.light-mode .border-white\/\[0\.03\] {
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* 10. Fix Sidebar Icons & Dim Text */
+html.light-mode .text-white\/50,
+html.light-mode .text-white\/40,
+html.light-mode .text-white\/30,
+html.light-mode .text-white\/20 {
+  color: #6B7280 !important;
+}
+/* --- 11. Protect Code Blocks in Light Mode (Keep them Dark) --- */
+
+/* Ensure the code block container stays dark and border is visible */
+html.light-mode .bg-\[\#12121A\] {
+  background-color: #111827 !important; 
+  border-color: #374151 !important;
+}
+
+/* Restore the main white text color specifically inside the code block */
+html.light-mode .bg-\[\#12121A\].text-\[\#F5F3EE\] {
+  color: #F3F4F6 !important; 
+}
+
+/* Restore the dark-mode header background and border for the code block */
+html.light-mode .bg-\[\#12121A\] .bg-white\/5 {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+html.light-mode .bg-\[\#12121A\] .border-white\/5 {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Restore the dim text for the language label, copy button, and code comments */
+html.light-mode .bg-\[\#12121A\] .text-white\/40 {
+  color: #9CA3AF !important; 
+}
