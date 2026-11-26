@@ -1,0 +1,220 @@
+"use client";
+
+import { useState } from "react";
+import { ShieldAlert, ArrowRight, Loader2, Key } from "lucide-react";
+import { Fraunces, Inter } from "next/font/google";
+import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
+import { useRouter } from "next/navigation";
+
+const fraunces = Fraunces({ subsets: ["latin"], weight: ["400", "500"], style: ["italic"], variable: "--font-display" });
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-body" });
+
+export default function SignupPage() {
+  const router = useRouter();
+  const [step, setStep] = useState<"email" | "otp">("email");
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [message, setMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
+
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return; // REMOVED: password check
+
+    setIsLoading(true);
+    setMessage(null);
+
+    try {
+      const res = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }), // REMOVED: password from payload
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        setMessage({ text: "Code sent! Check your email and enter it below.", type: "success" });
+        setStep("otp"); // flip to the OTP box instead of resetting email
+        setEmail(""); // Clear email input after sending code
+      } else {
+        setMessage({ text: data.error || "Failed to register.", type: "error" });
+      }
+
+    } catch (error) {
+      setMessage({ text: "Cannot connect to server.", type: "error" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+    const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!otp) return;
+
+    setIsLoading(true);
+    setMessage(null);
+
+    try {
+      const res = await fetch("/api/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, otp }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        localStorage.setItem("csad_token", data.access_token);
+        setMessage({ text: "Verified! Redirecting...", type: "success" });
+        setTimeout(() => router.push("/"), 1000);
+      } else {
+        setMessage({ text: data.error || "Invalid code.", type: "error" });
+      }
+    } catch (error) {
+      setMessage({ text: "Cannot connect to server.", type: "error" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // GOOGLE OAUTH HANDLER
+  const handleGoogleSuccess = async (credentialResponse: any) => {
+    setIsLoading(true);
+    setMessage(null);
+
+    try {
+      const res = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ credential: credentialResponse.credential }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        localStorage.setItem("csad_token", data.access_token);
+        setMessage({ text: "Authentication successful! Redirecting...", type: "success" });
+        setTimeout(() => {
+          router.push("/");
+        }, 1000);
+      } else {
+        setMessage({ text: data.error || "Google authentication failed.", type: "error" });
+      }
+    } catch (error) {
+      setMessage({ text: "Cannot connect to server.", type: "error" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <GoogleOAuthProvider clientId="550572944421-c0rbkkhs40f6s6hsn0j16871e4vfi146.apps.googleusercontent.com">
+    <div className={`${fraunces.variable} ${inter.variable} min-h-screen flex bg-[#0B0B12] text-[#F5F3EE] font-[family-name:var(--font-body)]`}>
+      
+      <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 sm:px-16 md:px-24 xl:px-32 relative z-10">
+        <div className="absolute top-8 left-8 sm:left-16 md:left-24 xl:left-32 flex items-center gap-2">
+          <ShieldAlert className="text-[#C9A570]" size={24} />
+          <span className="font-[family-name:var(--font-display)] text-xl italic font-medium tracking-tight">CRISS AI</span>
+        </div>
+
+        <div className="max-w-md w-full mx-auto">
+          <h1 className="text-4xl font-[family-name:var(--font-display)] mb-2">Request Access</h1>
+          <p className="text-white/40 mb-8 text-sm">Create your master password and verify your email.</p>
+
+                    <form onSubmit={step === "email" ? handleSignup : handleVerifyOtp} className="space-y-4">
+            {step === "email" ? (
+              <div>
+                <label className="block text-xs font-medium text-white/50 uppercase tracking-wider mb-2">
+                  Work Email
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@company.com"
+                  required
+                  disabled={isLoading}
+                  className="w-full bg-[#14141E] border border-white/10 rounded-xl px-4 py-3.5 text-[#F5F3EE] placeholder:text-white/20 focus:outline-none focus:border-[#C9A570]/50 focus:ring-1 focus:ring-[#C9A570]/50 transition-all"
+                />
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-medium text-white/50 uppercase tracking-wider mb-2">
+                  Secure Code
+                </label>
+                <input
+                  type="text"
+                  maxLength={6}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                  placeholder="000000"
+                  required
+                  disabled={isLoading}
+                  className="w-full bg-[#14141E] border border-white/10 rounded-xl px-4 py-3.5 text-[#F5F3EE] tracking-[0.5em] font-mono placeholder:text-white/20 focus:outline-none focus:border-[#C9A570]/50 focus:ring-1 focus:ring-[#C9A570]/50 transition-all"
+                />
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isLoading || (step === "email" ? !email : otp.length !== 6)}
+              className="w-full mt-2 bg-[#C9A570] hover:bg-[#dab689] text-[#0B0B12] font-medium rounded-xl px-4 py-3.5 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? <Loader2 size={18} className="animate-spin" /> : step === "email" ? <>Send Code <ArrowRight size={18} /></> : <>Verify <ArrowRight size={18} /></>}
+            </button>
+          </form>
+          {/* --- GOOGLE OAUTH SECTION --- */}
+          <div className="mt-8 flex items-center justify-between">
+            <span className="w-1/5 border-b border-white/10 lg:w-1/4"></span>
+            <span className="text-xs text-center text-white/30 uppercase tracking-widest font-medium">Or continue with</span>
+            <span className="w-1/5 border-b border-white/10 lg:w-1/4"></span>
+          </div>
+
+          <div className="mt-6 flex justify-center w-full">
+            <GoogleLogin
+              onSuccess={handleGoogleSuccess}
+              onError={() => setMessage({ text: "Google window closed or failed.", type: "error" })}
+              theme="filled_black"
+              shape="pill"
+              text="continue_with"
+            />
+          </div>
+          {/* --- END GOOGLE OAUTH SECTION --- */}
+
+          {message && (
+            <div className={`mt-6 p-4 rounded-xl text-sm border ${
+              message.type === 'success' ? 'bg-green-500/10 border-green-500/20 text-green-400' : 'bg-red-500/10 border-red-500/20 text-red-400'
+            }`}>
+              {message.text}
+            </div>
+          )}
+
+          <p className="mt-8 text-center text-sm text-white/40">
+            Already have an account? <a href="/login" className="text-[#C9A570] hover:text-[#dab689] transition-colors">Sign in here</a>
+          </p>
+        </div>
+      </div>
+
+      {/* RIGHT SIDE: The Video Showcase */}
+      <div className="hidden lg:block lg:w-1/2 relative bg-[#0F0F18] border-l border-white/5 overflow-hidden">
+        
+        <video 
+          src="/csad-login-bg.mp4" 
+          autoPlay 
+          loop 
+          muted 
+          playsInline 
+          className="absolute inset-0 w-full h-full object-cover opacity-40 mix-blend-screen"
+        />
+
+        {/* Ambient Gradient Overlay (Keeps the background moody) */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B12] via-transparent to-[#14141E]/50 pointer-events-none" />
+        
+        {/* Subtle center glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#C9A570]/10 blur-[120px] rounded-full pointer-events-none" />
+      </div>
+    </div>
+    </GoogleOAuthProvider>
+  );
+}
