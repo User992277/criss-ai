@@ -704,14 +704,14 @@ function FormatMessageContent({ content }: { content: string }) {
               onClick={() => setIsSettingsOpen(true)} 
               className="w-full flex items-center gap-3 px-3 py-2 rounded-xl bg-white/5 border border-white/5 text-white/70 hover:text-[#C9A570] hover:bg-white/10 hover:border-[#C9A570]/30 transition-all text-xs font-medium cursor-pointer"
             >
-              <Settings size={15}/> Settings & Preferences
+              <Settings size={15}/> Settings
             </button>
             
             <button 
               onClick={handleLogout} 
               className="w-full flex items-center gap-3 px-3 py-2 rounded-xl bg-white/5 border border-white/5 text-white/50 hover:text-red-400 hover:bg-red-500/10 hover:border-red-500/20 transition-all text-xs font-medium cursor-pointer"
             >
-              <LogOut size={15}/> Disconnect Session
+              <LogOut size={15}/> Logout
             </button>
           </div>
 
